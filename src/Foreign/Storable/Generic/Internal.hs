@@ -239,19 +239,19 @@ class GStorable a where
     default gsizeOf :: (ConstraintsSize a, GStorableChoice a)
                     => a -> Int
     -- gsizeOf _ = chSizeOf @(IsSumType (Rep a)) (undefined :: a)
-    gsizeOf = chSizeOf (Proxy :: Proxy (IsSumType (Rep a)))
+    gsizeOf x = chSizeOf (Proxy :: Proxy (IsSumType (Rep a))) x
     
     default galignment :: (ConstraintsAlignment a, GStorableChoice a)
                          => a -> Int
-    galignment = chAlignment (Proxy :: Proxy (IsSumType (Rep a)))
+    galignment x = chAlignment (Proxy :: Proxy (IsSumType (Rep a))) x
 
     default gpeekByteOff :: (GStorableChoice a, ConstraintsPeek a)
                          => Ptr b -> Int -> IO a
-    gpeekByteOff = chPeekByteOff (Proxy :: Proxy (IsSumType (Rep a)))
+    gpeekByteOff p off = chPeekByteOff (Proxy :: Proxy (IsSumType (Rep a))) p off
 
     default gpokeByteOff :: (GStorableChoice a, ConstraintsPoke a)
                          => Ptr b -> Int -> a -> IO ()
-    gpokeByteOff = chPokeByteOff (Proxy :: Proxy (IsSumType (Rep a)))
+    gpokeByteOff p off v = chPokeByteOff (Proxy :: Proxy (IsSumType (Rep a))) p off v
 
 #else
     default gsizeOf :: (Generic a, GStorable' (Rep a))
