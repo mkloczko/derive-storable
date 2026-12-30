@@ -1,5 +1,10 @@
 # Revision history for derive-storable
 
+## Unreleased
+
+* Pass arguments explicitly in the `sumtypes` defaults so
+  `derive-storable-plugin` can find the generated methods on GHC 9.
+
 ## 0.3.1.0  -- 2021-04-13
 
 * Added a non-internal getFilling helper [thanks to dpwiz](https://github.com/mkloczko/derive-storable/pull/8).

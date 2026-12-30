@@ -20,7 +20,9 @@ build-type:          Simple
 extra-source-files:  ChangeLog.md README.md
 
 cabal-version:       >=1.10
-tested-with:         GHC==8.2.2, GHC==8.4.2, GHC==8.6.4, GHC==8.8.1, GHC==8.10.4, GHC==9.0.1, GHC==9.2.1
+tested-with:         GHC==8.2.2, GHC==8.4.4, GHC==8.6.5, GHC==8.8.4, GHC==8.10.7,
+                     GHC==9.0.2, GHC==9.2.8, GHC==9.4.8, GHC==9.6.7, GHC==9.8.4,
+                     GHC==9.10.3, GHC==9.12.4, GHC==9.12.5, GHC==9.14.1, GHC==9.14.2
 
 Flag sumtypes
   Description:   Enable support for non-recursive sum types.
