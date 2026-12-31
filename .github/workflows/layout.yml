@@ -1,0 +1,33 @@
+name: C layout
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    name: GHC ${{ matrix.ghc }} (products and sums)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.6.7', '9.14.2']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@v2.11.0
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.18.1.0'
+      - name: Build the library and compare both layouts with C
+        run: |
+          for flags in -sumtypes +sumtypes; do
+            cabal build lib:derive-storable --flags="$flags"
+            cabal test test:c_alignment --flags="$flags" --test-show-details=direct
+          done

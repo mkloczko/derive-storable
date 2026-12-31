@@ -1,6 +1,6 @@
 # Revision history for derive-storable
 
-## Unreleased
+## 0.3.1.1 (unreleased)
 
 * Pass arguments explicitly in the `sumtypes` defaults so
   `derive-storable-plugin` can find the generated methods on GHC 9.
