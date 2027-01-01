@@ -239,19 +239,19 @@ class GStorable a where
     default gsizeOf :: (ConstraintsSize a, GStorableChoice a)
                     => a -> Int
     -- gsizeOf _ = chSizeOf @(IsSumType (Rep a)) (undefined :: a)
-    gsizeOf = chSizeOf (Proxy :: Proxy (IsSumType (Rep a)))
+    gsizeOf x = chSizeOf (Proxy :: Proxy (IsSumType (Rep a))) x
     
     default galignment :: (ConstraintsAlignment a, GStorableChoice a)
                          => a -> Int
-    galignment = chAlignment (Proxy :: Proxy (IsSumType (Rep a)))
+    galignment x = chAlignment (Proxy :: Proxy (IsSumType (Rep a))) x
 
     default gpeekByteOff :: (GStorableChoice a, ConstraintsPeek a)
                          => Ptr b -> Int -> IO a
-    gpeekByteOff = chPeekByteOff (Proxy :: Proxy (IsSumType (Rep a)))
+    gpeekByteOff p off = chPeekByteOff (Proxy :: Proxy (IsSumType (Rep a))) p off
 
     default gpokeByteOff :: (GStorableChoice a, ConstraintsPoke a)
                          => Ptr b -> Int -> a -> IO ()
-    gpokeByteOff = chPokeByteOff (Proxy :: Proxy (IsSumType (Rep a)))
+    gpokeByteOff p off v = chPokeByteOff (Proxy :: Proxy (IsSumType (Rep a))) p off v
 
 #else
     default gsizeOf :: (Generic a, GStorable' (Rep a))
@@ -282,9 +282,19 @@ class GStorableChoice' (choice :: Bool) a where
     chPeekByteOff :: proxy choice -> Ptr b -> Int -> IO a
     chPokeByteOff :: proxy choice -> Ptr b -> Int ->    a -> IO ()
 
--- | Implementation for the sum types.
+-- GHC 8.2 through 8.6 can move an equality match past the proxy
+-- argument when inlining a method alias. These private classes keep
+-- that evidence out of the methods. Their instance contexts preserve
+-- the constraints inferred for callers of chSizeOf and its siblings.
+class (Generic a, GStorableSum' (Rep a), KnownNat (SumArity (Rep a))) => SumLayout a
 instance ( Generic a, KnownNat (SumArity (Rep a))
-         , GStorableSum' (Rep a), IsSumType (Rep a) ~ True) => GStorableChoice' True a where
+         , GStorableSum' (Rep a), IsSumType (Rep a) ~ True) => SumLayout a
+
+class (Generic a, GStorable' (Rep a), KnownNat (NoFields (Rep a))) => ProductLayout a
+instance (ConstraintsAll a, IsSumType (Rep a) ~ False) => ProductLayout a
+
+-- | Implementation for the sum types.
+instance SumLayout a => GStorableChoice' True a where
     {-# INLINE chSizeOf #-}
     {-# INLINE chPeekByteOff #-}
     {-# INLINE chPokeByteOff #-}
@@ -307,7 +317,7 @@ instance ( Generic a, KnownNat (SumArity (Rep a))
         gpokeByteOffSum' ptr (off + chAlignment proxy v) (from v)
 
 -- | Implementation for the non-sum types. 
-instance (ConstraintsAll a, IsSumType (Rep a) ~ False) => GStorableChoice' False a where
+instance ProductLayout a => GStorableChoice' False a where
     {-# INLINE chSizeOf #-}
     {-# INLINE chPeekByteOff #-}
     {-# INLINE chPokeByteOff #-}

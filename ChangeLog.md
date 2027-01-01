@@ -1,5 +1,12 @@
 # Revision history for derive-storable
 
+## 0.3.1.1 (unreleased)
+
+* Pass arguments explicitly in the `sumtypes` defaults so
+  `derive-storable-plugin` can find the generated methods on GHC 9.
+* Keep aliases such as `recordAlignment = alignment` valid under Core Lint
+  on GHC 8.2 through 8.6 when `sumtypes` is enabled.
+
 ## 0.3.1.0  -- 2021-04-13
 
 * Added a non-internal getFilling helper [thanks to dpwiz](https://github.com/mkloczko/derive-storable/pull/8).

@@ -1,6 +1,6 @@
 # Introduction
 
-[![Build Status](https://travis-ci.org/mkloczko/derive-storable.svg?branch=master)](https://travis-ci.org/mkloczko/derive-storable)
+[![C layout](https://github.com/mkloczko/derive-storable/actions/workflows/layout.yml/badge.svg)](https://github.com/mkloczko/derive-storable/actions/workflows/layout.yml)
 
 The `derive-storable` package allows you to automatically generate Storable instances for your datatypes. It uses GHC.Generics, which allows the coders to derive certain instances automatically. To derive a (G)Storable instance, the data-type has to:
 
@@ -9,6 +9,12 @@ The `derive-storable` package allows you to automatically generate Storable inst
 * implement a Generic instance (`derive (Generic)`)
 
 ### Sum types
+
+To use `sumtypes` with `derive-storable-plugin`, use `derive-storable`
+0.3.1.1 or later. This version passes arguments explicitly in the defaults
+so the plugin can recognise all four methods. It also keeps the choice of
+product or sum separate from the methods so that aliases such as
+`recordAlignment = alignment` pass Core Lint on GHC 8.2 through 8.6.
 
 To enable support for sum types, add a `-f sumtypes` option to `cabal new-build` or `cabal new-configure`. The library discerns between sum and non-sum types. Non-sum types have the same memory layout as C structs, while sum types correspond to tagged unions: 
 
