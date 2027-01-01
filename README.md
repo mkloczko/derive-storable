@@ -10,9 +10,11 @@ The `derive-storable` package allows you to automatically generate Storable inst
 
 ### Sum types
 
-For GHC 9 with the `derive-storable-plugin` optimisations, use `derive-storable`
-0.3.1.1 or later. This version passes arguments explicitly in the sum-type
-defaults so the plugin can recognise all four methods.
+To use `sumtypes` with `derive-storable-plugin`, use `derive-storable`
+0.3.1.1 or later. This version passes arguments explicitly in the defaults
+so the plugin can recognise all four methods. It also keeps the choice of
+product or sum separate from the methods so that aliases such as
+`recordAlignment = alignment` pass Core Lint on GHC 8.2 through 8.6.
 
 To enable support for sum types, add a `-f sumtypes` option to `cabal new-build` or `cabal new-configure`. The library discerns between sum and non-sum types. Non-sum types have the same memory layout as C structs, while sum types correspond to tagged unions: 
 
